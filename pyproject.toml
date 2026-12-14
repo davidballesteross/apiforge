@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apiforge"
+version = "0.1.0"
+description = "A production-shaped FastAPI starter: JWT auth, async SQLAlchemy, rate limiting, structured logging and health checks."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "ballesteross" }]
+keywords = ["fastapi", "starter", "jwt", "sqlalchemy", "async", "rate-limit", "template"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: FastAPI",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: WWW/HTTP",
+]
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "sqlalchemy[asyncio]>=2.0",
+    "aiosqlite>=0.19",
+    "pydantic[email]>=2.6",
+    "pydantic-settings>=2.2",
+    "pyjwt>=2.8",
+    "bcrypt>=4.1",
+    "python-multipart>=0.0.9",
+]
+
+[project.urls]
+Homepage = "https://github.com/davidballesteross/apiforge"
+Repository = "https://github.com/davidballesteross/apiforge"
+
+[project.scripts]
+apiforge = "apiforge.__main__:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "httpx>=0.27"]
+
+[tool.setuptools.packages.find]
+include = ["apiforge*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
