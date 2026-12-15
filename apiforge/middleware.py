@@ -51,6 +51,20 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         self.max_requests = max_requests
         self.window = window_seconds
         self._hits: dict[str, deque[float]] = defaultdict(deque)
+        self._last_sweep = time.monotonic()
+
+    def _sweep(self, now: float) -> None:
+        """Forget clients whose most recent request is older than the window.
+
+        Without this, every IP that ever called the API would keep an entry
+        forever and memory would grow without bound. Runs at most once per
+        window, so the cost is amortised across requests.
+        """
+        cutoff = now - self.window
+        idle = [key for key, hits in self._hits.items() if not hits or hits[-1] < cutoff]
+        for key in idle:
+            del self._hits[key]
+        self._last_sweep = now
 
     def _client_key(self, request: Request) -> str:
         return request.client.host if request.client else "anonymous"
@@ -61,6 +75,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
         key = self._client_key(request)
         now = time.monotonic()
+        if now - self._last_sweep >= self.window:
+            self._sweep(now)
         hits = self._hits[key]
 
         # Drop timestamps outside the window.
