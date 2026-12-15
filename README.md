@@ -110,6 +110,8 @@ Every option is an environment variable prefixed with `APIFORGE_` (see
 ## Production notes
 
 - **Secrets:** set a strong `APIFORGE_JWT_SECRET` (`openssl rand -hex 32`).
+  With `APIFORGE_ENV=production` the app refuses to start if the secret is the
+  default or shorter than 32 characters.
 - **Migrations:** tables are auto-created for convenience. For real deployments
   add [Alembic](https://alembic.sqlalchemy.org/) and remove `create_all`.
 - **Database:** swap SQLite for Postgres with
